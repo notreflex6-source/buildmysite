@@ -1,0 +1,598 @@
+// ============================================================
+// buildmyside Admin Panel - Complete Control System
+// ============================================================
+
+// --- Default product data (same as main site) ---
+const defaultProducts = [
+    { id:"p1", category:"fashion", name:"BuildMySide Mamba V1 Sneaker", tagline:"Step Into The Future", price:4999, rating:4.8, reviews:1204, inStock:true, qty:50, brand:"BuildMySide Apparel", description:"Engineered for maximum comfort and unparalleled street style. The Mamba V1 features our signature neon-yellow sole technology combined with premium black architectural leather.", bullets:["Premium breathable upper","Shock-absorbing neon sole","Includes extra yellow laces","Hand-stitched detailing"], image:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1200", gallery:["https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1200","https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=1200","https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1200","https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1200"], video:"" },
+    { id:"p2", category:"accessories", name:"BuildMySide Chronograph Titanium Watch", tagline:"Timeless Precision", price:14999, rating:4.9, reviews:342, inStock:true, qty:20, brand:"BuildMySide Horology", description:"A masterpiece of modern horology. Featuring a custom matte-black titanium dial, scratch-resistant sapphire crystal, and vibrant yellow mechanical hands.", bullets:["Automatic movement (Swiss made)","Grade 5 Titanium case","Sapphire crystal glass","10 ATM water resistance"], image:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1200", gallery:["https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1200","https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=1200","https://images.unsplash.com/photo-1542496658-e32a1387d812?w=1200","https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?w=1200"], video:"" },
+    { id:"p3", category:"electronics", name:"Aura Noise-Cancelling Headphones Pro", tagline:"Pure Audio Immersion", price:19999, rating:4.6, reviews:2981, inStock:true, qty:35, brand:"BuildMySide Acoustics", description:"Experience silence like never before. The Aura headphones deliver high-fidelity spatial sound with 40 hours of battery life.", bullets:["Active Noise Cancellation (ANC)","40-hour continuous playback","Spatial Audio support","Vegan leather earcups"], image:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1200", gallery:["https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1200","https://images.unsplash.com/photo-1583394838336-acd977736f90?w=1200","https://images.unsplash.com/photo-1484704849700-f032a568e944?w=1200","https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1200"], video:"" },
+    { id:"p4", category:"fashion", name:"Obsidian Tactical Backpack", tagline:"Tactical Luxury", price:3999, rating:4.7, reviews:840, inStock:true, qty:45, brand:"BuildMySide Travel", description:"Designed for the modern nomad. Waterproof matte black exterior with stealth magnetic closures.", bullets:["100% Waterproof exterior","Padded laptop sleeve (up to 16\")","Anti-theft hidden pockets","Ergonomic back support"], image:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=1200", gallery:["https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=1200","https://images.unsplash.com/photo-1547949003-9792a18a2601?w=1200","https://images.unsplash.com/photo-1491637639811-60e2756cc1c7?w=1200","https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=1200"], video:"" },
+    { id:"p5", category:"electronics", name:"Apex Smart Glasses HUD", tagline:"See The Future", price:11999, rating:4.4, reviews:156, inStock:false, qty:0, brand:"BuildMySide Tech", description:"The next generation of wearable tech. Integrated AR HUD, UV400 polarized lenses.", bullets:["Integrated AR display","UV400 Polarized protection","Bone-conduction audio","Carbon-fiber frame"], image:"https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=1200", gallery:["https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=1200","https://images.unsplash.com/photo-1572631553755-a50e1ef0dcab?w=1200","https://images.unsplash.com/photo-1508296695146-257a814050b4?w=1200","https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=1200"], video:"" },
+    { id:"p6", category:"fashion", name:"Signature Oversized Hoodie", tagline:"Minimalist Streetwear", price:1999, rating:4.9, reviews:4055, inStock:true, qty:120, brand:"BuildMySide Apparel", description:"Heavyweight 500gsm cotton blend. Features an oversized drop-shoulder fit.", bullets:["Heavyweight 500gsm Terry Cotton","Oversized, relaxed fit","Premium embroidery","Pre-shrunk"], image:"https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=1200", gallery:["https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=1200","https://images.unsplash.com/photo-1509942774315-92122b1c2b57?w=1200","https://images.unsplash.com/photo-1578587018452-892bace09492?w=1200","https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=1200"], video:"" },
+    { id:"p7", category:"accessories", name:"Titanium Armor Wallet", tagline:"Slim & Secure", price:1299, rating:4.5, reviews:620, inStock:true, qty:80, brand:"BuildMySide Essentials", description:"A minimalist front-pocket wallet crafted from aerospace-grade titanium.", bullets:["Holds 1-12 cards","RFID-blocking body","Replaceable elastic strap","Lifetime warranty"], image:"https://images.unsplash.com/photo-1627123424574-724758594e93?w=1200", gallery:["https://images.unsplash.com/photo-1627123424574-724758594e93?w=1200","https://images.unsplash.com/photo-1559564293-11bf98b1115b?w=1200","https://images.unsplash.com/photo-1585832770485-e68a5defccb1?w=1200","https://images.unsplash.com/photo-1627123424574-724758594e93?w=1200"], video:"" },
+    { id:"p8", category:"electronics", name:"Lumina Studio Desk Lamp", tagline:"Illuminate Your Space", price:2499, rating:4.8, reviews:112, inStock:true, qty:30, brand:"BuildMySide Home", description:"A striking piece of industrial design. Features touch controls and adjustable color temperature.", bullets:["Adjustable Color Temp (2700K-6500K)","Touch-sensitive brightness control","Articulating aluminum arms","USB-C charging port base"], image:"https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=1200", gallery:["https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=1200","https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?w=1200","https://images.unsplash.com/photo-1534067783941-51c9c23ecefd?w=1200","https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=1200"], video:"" },
+    { id:"p9", category:"electronics", name:"BuildMySide X-Pro 4K Action Camera", tagline:"Capture the Impossible", price:15999, rating:4.7, reviews:215, inStock:true, qty:15, brand:"BuildMySide Tech", description:"Rugged, waterproof up to 30m, and records in stunning 4K 60fps.", bullets:["4K 60fps Video","30m Waterproof","Hyper-stabilization","Touch screen display"], image:"https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200", gallery:["https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200","https://images.unsplash.com/photo-1500634245200-e5245c7574ef?w=1200","https://images.unsplash.com/photo-1564466809058-bf4114d55352?w=1200","https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200"], video:"" },
+    { id:"p10", category:"accessories", name:"BuildMySide Series 5 Smartwatch", tagline:"Your Health on Your Wrist", price:8999, rating:4.5, reviews:1420, inStock:true, qty:60, brand:"BuildMySide Tech", description:"Track your fitness, heart rate, and sleep with precision.", bullets:["Always-on OLED Display","7-Day Battery Life","Heart Rate & SpO2","Water Resistant"], image:"https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?w=1200", gallery:["https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?w=1200","https://images.unsplash.com/photo-1434493789847-2f02b0c360a7?w=1200","https://images.unsplash.com/photo-1558126311-5460cbbaf4b4?w=1200","https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?w=1200"], video:"" },
+    { id:"p11", category:"fashion", name:"Premium Leather Varsity Jacket", tagline:"Classic Meets Modern", price:7999, rating:4.8, reviews:312, inStock:true, qty:25, brand:"BuildMySide Apparel", description:"Crafted from 100% genuine lambskin leather with a tailored fit.", bullets:["100% Lambskin Leather","Tailored slim fit","Satin inner lining","Ribbed collar and cuffs"], image:"https://images.unsplash.com/photo-1520975954732-57dd22299614?w=1200", gallery:["https://images.unsplash.com/photo-1520975954732-57dd22299614?w=1200","https://images.unsplash.com/photo-1551028719-01c1ebf4762e?w=1200","https://images.unsplash.com/photo-1559551409-dadc959f76b8?w=1200","https://images.unsplash.com/photo-1520975954732-57dd22299614?w=1200"], video:"" },
+    { id:"p12", category:"accessories", name:"Polarized Aviator Sunglasses", tagline:"Timeless Shade", price:2499, rating:4.3, reviews:890, inStock:true, qty:70, brand:"BuildMySide Essentials", description:"Classic aviator silhouette featuring ultra-lightweight titanium frames.", bullets:["UV400 Polarized Lenses","Titanium Frame","Anti-glare coating","Includes travel case"], image:"https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=1200", gallery:["https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=1200","https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=1200","https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=1200","https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=1200"], video:"" },
+    { id:"p13", category:"electronics", name:"Aura Wireless Earbuds", tagline:"Invisible Audio", price:3499, rating:4.6, reviews:5044, inStock:true, qty:150, brand:"BuildMySide Acoustics", description:"True wireless freedom. Sweat-resistant, punchy bass.", bullets:["Bluetooth 5.2","IPX5 Sweat resistance","24-hour total playtime","Touch controls"], image:"https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=1200", gallery:["https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=1200","https://images.unsplash.com/photo-1606220838315-056192d5e927?w=1200","https://images.unsplash.com/photo-1572569432757-5e638dcb906d?w=1200","https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=1200"], video:"" },
+    { id:"p14", category:"fashion", name:"Canvas Weekend Duffel", tagline:"Ready For The Getaway", price:2999, rating:4.7, reviews:450, inStock:true, qty:40, brand:"BuildMySide Travel", description:"The perfect companion for short trips. Heavy-duty waxed canvas.", bullets:["Heavy-duty waxed canvas","Genuine leather straps","Spacious 45L capacity","Shoe compartment"], image:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=1200", gallery:["https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=1200","https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=1200","https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=1200","https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=1200"], video:"" },
+    { id:"p15", category:"accessories", name:"Ergonomic Mesh Office Chair", tagline:"Work In Comfort", price:12500, rating:4.8, reviews:125, inStock:false, qty:0, brand:"BuildMySide Home", description:"Designed for 8+ hours of continuous working.", bullets:["Dynamic lumbar support","Breathable mesh back","3D Adjustable armrests","Heavy-duty base"], image:"https://images.unsplash.com/photo-1505843490538-5133c6c7d0e1?w=1200", gallery:["https://images.unsplash.com/photo-1505843490538-5133c6c7d0e1?w=1200","https://images.unsplash.com/photo-1592078615290-033ee584e267?w=1200","https://images.unsplash.com/photo-1505843490538-5133c6c7d0e1?w=1200","https://images.unsplash.com/photo-1505843490538-5133c6c7d0e1?w=1200"], video:"" },
+    { id:"p16", category:"electronics", name:"Premium Coffee Espresso Machine", tagline:"Barista At Home", price:18999, rating:4.9, reviews:88, inStock:true, qty:10, brand:"BuildMySide Home", description:"Bring the cafe to your kitchen. 15-bar Italian pump.", bullets:["15-bar pressure pump","Built-in milk frother","Precision temp control","Compact stainless design"], image:"https://images.unsplash.com/photo-1517255152331-15520ed45501?w=1200", gallery:["https://images.unsplash.com/photo-1517255152331-15520ed45501?w=1200","https://images.unsplash.com/photo-1495474472205-51f75d23b3af?w=1200","https://images.unsplash.com/photo-1517255152331-15520ed45501?w=1200","https://images.unsplash.com/photo-1517255152331-15520ed45501?w=1200"], video:"" }
+];
+
+const defaultBanners = [
+    { img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&q=80&w=1600", title:"BUILDMYSIDE MAMBA V1 <br><span class='text-accent'>FLASH SALE</span>", sub:"Step into the future. Get Flat 20% OFF on our signature sneakers today." },
+    { img:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&q=80&w=1600", title:"AURA PRO AUDIO<br><span class='text-accent'>SPECIAL OFFER</span>", sub:"Pure audio immersion. Buy 1 premium headset and get an exclusive case free." },
+    { img:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&q=80&w=1600", title:"TIMELESS PRECISION<br><span class='text-accent'>LAST CHANCE</span>", sub:"The Chronograph Series. Limited stock remaining. Order now." },
+    { img:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&q=80&w=1600", title:"BUILDMYSIDE ESSENTIALS <br><span class='text-accent'>BUY 2 GET 1 FREE</span>", sub:"Upgrade your wardrobe with premium heavyweight cotton t-shirts." },
+    { img:"https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&q=80&w=1600", title:"BUILDMYSIDE PHONE X <br><span class='text-accent'>UP TO 30% OFF</span>", sub:"Experience the next generation of mobile tech. Unlocked and ready." }
+];
+
+// --- State ---
+let adminProducts = [];
+let adminOrders = [];
+let adminBanners = [];
+
+function loadAdminData() {
+    // Products
+    const savedP = localStorage.getItem('buildmysideAdminProducts');
+    if (savedP) {
+        adminProducts = JSON.parse(savedP);
+    } else {
+        adminProducts = JSON.parse(JSON.stringify(defaultProducts));
+        saveAdminProducts();
+    }
+
+    // Orders from customer side
+    const savedState = localStorage.getItem('buildmysideStoreState');
+    if (savedState) {
+        const s = JSON.parse(savedState);
+        adminOrders = s.orders || [];
+    }
+
+    // Banners
+    const savedB = localStorage.getItem('buildmysideAdminBanners');
+    if (savedB) {
+        adminBanners = JSON.parse(savedB);
+    } else {
+        adminBanners = JSON.parse(JSON.stringify(defaultBanners));
+        saveAdminBanners();
+    }
+
+    // User name
+    const savedState2 = localStorage.getItem('buildmysideStoreState');
+    if (savedState2) {
+        const s2 = JSON.parse(savedState2);
+        if (s2.user) {
+            const el = document.getElementById('admin-user-name');
+            if (el) el.innerText = s2.user.name;
+        }
+    }
+}
+
+function saveAdminProducts() {
+    try {
+        localStorage.setItem('buildmysideAdminProducts', JSON.stringify(adminProducts));
+    } catch (e) {
+        console.error("Save failed", e);
+        alert("Failed to save products. Local storage might be full (5MB limit). Try smaller images.");
+    }
+}
+function saveAdminBanners() {
+    try {
+        localStorage.setItem('buildmysideAdminAdminBanners', JSON.stringify(adminBanners));
+    } catch (e) {
+        console.error("Save failed", e);
+        alert("Failed to save banners.");
+    }
+}
+
+
+function formatPrice(n) {
+    return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+// --- Mobile Sidebar Toggle ---
+window.toggleSidebar = function() {
+    document.querySelector('.sidebar').classList.toggle('open');
+    document.getElementById('sidebar-overlay').classList.toggle('show');
+};
+
+// --- File Upload to Base64 ---
+window.previewFile = function(input, previewId, hiddenId) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const dataUrl = e.target.result;
+        document.getElementById(hiddenId).value = dataUrl;
+        const prev = document.getElementById(previewId);
+        if (file.type.startsWith('video/')) {
+            prev.innerHTML = `<video src="${dataUrl}" muted autoplay loop></video>`;
+        } else {
+            prev.innerHTML = `<img src="${dataUrl}">`;
+        }
+    };
+    reader.readAsDataURL(file);
+};
+
+function setPreviewImage(previewId, src) {
+    if (!src) return;
+    const prev = document.getElementById(previewId);
+    if (prev) prev.innerHTML = `<img src="${src}">`;
+}
+function resetPreviews() {
+    ['prev-img1','prev-img2','prev-img3','prev-img4'].forEach((id, i) => {
+        const labels = ['Main Image','Image 2','Image 3','Image 4'];
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i><span>${labels[i]}</span>`;
+    });
+    const vp = document.getElementById('prev-video');
+    if (vp) vp.innerHTML = '<i class="fa-solid fa-video"></i><span>Select Video</span>';
+    // Clear file inputs
+    ['file-img1','file-img2','file-img3','file-img4','file-video'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+}
+
+// --- Navigation ---
+window.showAdminView = function(view) {
+    document.querySelectorAll('.admin-view').forEach(v => v.classList.remove('active'));
+    document.getElementById('av-' + view).classList.add('active');
+    document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+
+    const titles = { dashboard:'Dashboard', products:'Products', orders:'Orders', customers:'Customers', analytics:'Analytics', banners:'Banners', settings:'Settings' };
+    document.getElementById('admin-page-title').innerText = titles[view] || 'Dashboard';
+
+    // Auto-close sidebar on mobile
+    if (window.innerWidth <= 768) {
+        document.querySelector('.sidebar').classList.remove('open');
+        document.getElementById('sidebar-overlay').classList.remove('show');
+    }
+
+    if (view === 'dashboard') renderDashboard();
+    if (view === 'products') renderProducts();
+    if (view === 'orders') renderOrders();
+    if (view === 'customers') renderCustomers();
+    if (view === 'analytics') renderAnalytics();
+    if (view === 'banners') renderBanners();
+};
+
+// --- Toast ---
+let adminToastTimeout;
+function adminToast(msg) {
+    const t = document.getElementById('admin-toast');
+    document.getElementById('admin-toast-msg').innerText = msg;
+    t.classList.add('show');
+    clearTimeout(adminToastTimeout);
+    adminToastTimeout = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+    loadAdminData();
+    const totalProducts = adminProducts.length;
+    const totalOrders = adminOrders.length;
+    const totalRevenue = adminOrders.reduce((s, o) => s + (o.total || 0), 0);
+    const totalStock = adminProducts.reduce((s, p) => s + (p.qty || 0), 0);
+
+    document.getElementById('dashboard-stats').innerHTML = `
+        <div class="stat-card blue"><div class="stat-label">Total Revenue</div><div class="stat-value">${formatPrice(totalRevenue)}</div><div class="stat-sub">${totalOrders} orders placed</div></div>
+        <div class="stat-card green"><div class="stat-label">Total Orders</div><div class="stat-value">${totalOrders}</div><div class="stat-sub">All time orders</div></div>
+        <div class="stat-card orange"><div class="stat-label">Products</div><div class="stat-value">${totalProducts}</div><div class="stat-sub">${totalStock} units in stock</div></div>
+        <div class="stat-card purple"><div class="stat-label">Avg. Order Value</div><div class="stat-value">${totalOrders > 0 ? formatPrice(totalRevenue / totalOrders) : '₹0.00'}</div><div class="stat-sub">Per order average</div></div>
+    `;
+
+    // Recent orders
+    const recent = adminOrders.slice(0, 5);
+    const tbody = document.getElementById('dashboard-recent-orders');
+    if (recent.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--admin-muted); padding:30px;">No orders yet.</td></tr>';
+    } else {
+        tbody.innerHTML = recent.map((o, i) => {
+            const payType = o.paymentMethod || 'COD';
+            return `<tr>
+                <td>#${1000 + i}</td>
+                <td>${o.customerName || 'Customer'}</td>
+                <td>${o.items ? o.items.length : 0}</td>
+                <td>${formatPrice(o.total || 0)}</td>
+                <td><span class="badge ${payType === 'COD' ? 'badge-warning' : 'badge-info'}">${payType}</span></td>
+                <td><span class="badge badge-success">Confirmed</span></td>
+            </tr>`;
+        }).join('');
+    }
+
+    // Payment chart
+    renderPaymentChart();
+}
+
+function renderPaymentChart() {
+    const container = document.getElementById('payment-chart');
+    let codTotal = 0, onlineTotal = 0;
+    adminOrders.forEach(o => {
+        if (o.paymentMethod === 'Online' || o.paymentMethod === 'UPI' || o.paymentMethod === 'Card') {
+            onlineTotal += (o.total || 0);
+        } else {
+            codTotal += (o.total || 0);
+        }
+    });
+    const total = codTotal + onlineTotal || 1;
+    container.innerHTML = `
+        <div class="chart-bar-row"><div class="chart-bar-label">Online</div><div class="chart-bar-bg"><div class="chart-bar-fill" style="width:${(onlineTotal/total*100)}%; background:var(--admin-blue);"></div></div><div class="chart-bar-value">${formatPrice(onlineTotal)}</div></div>
+        <div class="chart-bar-row"><div class="chart-bar-label">COD</div><div class="chart-bar-bg"><div class="chart-bar-fill" style="width:${(codTotal/total*100)}%; background:var(--admin-orange);"></div></div><div class="chart-bar-value">${formatPrice(codTotal)}</div></div>
+        <div class="chart-bar-row" style="margin-top:15px; padding-top:10px; border-top:1px solid var(--admin-border);"><div class="chart-bar-label" style="font-weight:700; color:var(--admin-text);">Total</div><div class="chart-bar-bg" style="background:transparent;"></div><div class="chart-bar-value" style="color:var(--admin-green); font-weight:700;">${formatPrice(codTotal + onlineTotal)}</div></div>
+    `;
+}
+
+// ============================================================
+// PRODUCTS
+// ============================================================
+function renderProducts() {
+    loadAdminData();
+    document.getElementById('product-count').innerText = adminProducts.length;
+    const tbody = document.getElementById('products-table-body');
+    if (adminProducts.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--admin-muted); padding:30px;">No products. Add one!</td></tr>';
+        return;
+    }
+    tbody.innerHTML = adminProducts.map(p => `
+        <tr>
+            <td><img src="${p.image}" class="table-img" alt="${p.name}"></td>
+            <td><strong>${p.name}</strong><br><span style="font-size:0.8rem; color:var(--admin-muted);">${p.brand || ''}</span></td>
+            <td><span class="badge badge-info">${p.category}</span></td>
+            <td>${formatPrice(p.price)}</td>
+            <td>${p.qty !== undefined ? p.qty : (p.inStock ? '∞' : '0')} <span class="badge ${p.inStock !== false && (p.qty === undefined || p.qty > 0) ? 'badge-success' : 'badge-danger'}" style="margin-left:5px;">${p.inStock !== false && (p.qty === undefined || p.qty > 0) ? 'In Stock' : 'Out'}</span></td>
+            <td><span style="color:#f59e0b;">★</span> ${p.rating} <span style="color:var(--admin-muted); font-size:0.8rem;">(${p.reviews})</span></td>
+            <td>
+                <button class="btn-icon edit" onclick="editProduct('${p.id}')" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button class="btn-icon delete" onclick="deleteProduct('${p.id}')" title="Delete"><i class="fa-solid fa-trash"></i></button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+// --- Product Modal ---
+window.openProductModal = function(editId) {
+    document.getElementById('product-modal').classList.add('show');
+    if (!editId) {
+        document.getElementById('modal-title').innerText = 'Add New Product';
+        document.getElementById('edit-product-id').value = '';
+        ['pm-name','pm-brand','pm-tagline','pm-desc','pm-bullets','pm-img1','pm-img2','pm-img3','pm-img4','pm-video'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('pm-price').value = '';
+        document.getElementById('pm-qty').value = '50';
+        document.getElementById('pm-category').value = 'fashion';
+        resetPreviews();
+    }
+};
+
+window.closeProductModal = function() {
+    document.getElementById('product-modal').classList.remove('show');
+};
+
+window.editProduct = function(id) {
+    const p = adminProducts.find(x => x.id === id);
+    if (!p) return;
+    openProductModal(id);
+    document.getElementById('modal-title').innerText = 'Edit Product';
+    document.getElementById('edit-product-id').value = id;
+    document.getElementById('pm-name').value = p.name || '';
+    document.getElementById('pm-category').value = p.category || 'fashion';
+    document.getElementById('pm-brand').value = p.brand || '';
+    document.getElementById('pm-price').value = p.price || '';
+    document.getElementById('pm-qty').value = p.qty !== undefined ? p.qty : 50;
+    document.getElementById('pm-tagline').value = p.tagline || '';
+    document.getElementById('pm-desc').value = p.description || '';
+    document.getElementById('pm-bullets').value = (p.bullets || []).join('\n');
+    document.getElementById('pm-img1').value = p.image || '';
+    const gallery = p.gallery || [];
+    document.getElementById('pm-img2').value = gallery[1] || '';
+    document.getElementById('pm-img3').value = gallery[2] || '';
+    document.getElementById('pm-img4').value = gallery[3] || '';
+    document.getElementById('pm-video').value = p.video || '';
+    // Show existing image previews
+    resetPreviews();
+    setPreviewImage('prev-img1', p.image);
+    setPreviewImage('prev-img2', gallery[1]);
+    setPreviewImage('prev-img3', gallery[2]);
+    setPreviewImage('prev-img4', gallery[3]);
+    if (p.video) {
+        const vp = document.getElementById('prev-video');
+        if (vp) vp.innerHTML = `<video src="${p.video}" muted></video>`;
+    }
+};
+
+window.saveProduct = function() {
+    const editId = document.getElementById('edit-product-id').value;
+    const name = document.getElementById('pm-name').value.trim();
+    const category = document.getElementById('pm-category').value;
+    const brand = document.getElementById('pm-brand').value.trim();
+    const price = parseFloat(document.getElementById('pm-price').value) || 0;
+    const qty = parseInt(document.getElementById('pm-qty').value) || 0;
+    const tagline = document.getElementById('pm-tagline').value.trim();
+    const desc = document.getElementById('pm-desc').value.trim();
+    const bullets = document.getElementById('pm-bullets').value.split('\n').filter(b => b.trim());
+    const img1 = document.getElementById('pm-img1').value.trim();
+    const img2 = document.getElementById('pm-img2').value.trim();
+    const img3 = document.getElementById('pm-img3').value.trim();
+    const img4 = document.getElementById('pm-img4').value.trim();
+    const video = document.getElementById('pm-video').value.trim();
+
+    if (!name || !price) { alert('Product name and price are required!'); return; }
+
+    const gallery = [img1, img2 || img1, img3 || img1, img4 || img1];
+
+    if (editId) {
+        const idx = adminProducts.findIndex(x => x.id === editId);
+        if (idx > -1) {
+            adminProducts[idx] = { ...adminProducts[idx], name, category, brand, price, qty, inStock: qty > 0, tagline, description: desc, bullets, image: img1, gallery, video };
+        }
+        adminToast('Product updated successfully!');
+    } else {
+        const newP = {
+            id: 'p_' + Date.now(),
+            name, category, brand, price, qty, inStock: qty > 0,
+            tagline, description: desc, bullets,
+            image: img1 || 'https://via.placeholder.com/400',
+            gallery, video,
+            rating: 0, reviews: 0
+        };
+        adminProducts.push(newP);
+        adminToast('Product added successfully!');
+    }
+
+    saveAdminProducts();
+    // Fully clear the form for next use
+    ['pm-name','pm-brand','pm-tagline','pm-desc','pm-bullets','pm-img1','pm-img2','pm-img3','pm-img4','pm-video'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('pm-price').value = '';
+    document.getElementById('pm-qty').value = '50';
+    document.getElementById('pm-category').value = 'fashion';
+    document.getElementById('edit-product-id').value = '';
+    resetPreviews();
+    closeProductModal();
+    renderProducts();
+};
+
+window.deleteProduct = function(id) {
+    if (!confirm('Are you sure you want to delete this product?')) return;
+    adminProducts = adminProducts.filter(p => p.id !== id);
+    saveAdminProducts();
+    renderProducts();
+    adminToast('Product deleted.');
+};
+
+// ============================================================
+// ORDERS
+// ============================================================
+function renderOrders() {
+    loadAdminData();
+    document.getElementById('order-count').innerText = adminOrders.length;
+    const tbody = document.getElementById('orders-table-body');
+    if (adminOrders.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--admin-muted); padding:30px;">No orders yet.</td></tr>';
+        return;
+    }
+    tbody.innerHTML = adminOrders.map((o, i) => {
+        const payType = o.paymentMethod || 'COD';
+        const addr = o.address || {};
+        const addrText = addr.line1 ? `${addr.line1}, ${addr.city}` : 'N/A';
+        const itemNames = o.items ? o.items.map(x => x.name).join(', ') : 'N/A';
+        return `<tr onclick="showOrderDetail(${i})" style="cursor:pointer;">
+            <td>${o.date || 'N/A'}</td>
+            <td>${o.customerName || 'Customer'}</td>
+            <td title="${itemNames}" style="max-width:200px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${o.items ? o.items.length + ' item(s)' : '0'}</td>
+            <td style="font-weight:600;">${formatPrice(o.total || 0)}</td>
+            <td><span class="badge ${payType === 'COD' ? 'badge-warning' : 'badge-info'}">${payType}</span></td>
+            <td style="max-width:150px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${addrText}">${addrText}</td>
+            <td><span class="badge badge-success">Confirmed</span></td>
+        </tr>`;
+    }).join('');
+}
+
+window.showOrderDetail = function(idx) {
+    const o = adminOrders[idx];
+    if (!o) return;
+    const addr = o.address || {};
+    const content = document.getElementById('order-detail-content');
+    content.innerHTML = `
+        <div class="order-detail-grid" style="margin-bottom:20px;">
+            <div class="detail-block">
+                <h4>Customer Info</h4>
+                <p><strong>Name:</strong> ${o.customerName || 'N/A'}<br>
+                <strong>Email:</strong> ${o.customerEmail || 'N/A'}<br>
+                <strong>Payment:</strong> ${o.paymentMethod || 'COD'}</p>
+            </div>
+            <div class="detail-block">
+                <h4>Delivery Address</h4>
+                <p>${addr.name || 'N/A'}<br>${addr.line1 || ''}<br>${addr.city || ''} ${addr.pin || ''}<br>Phone: ${addr.phone || 'N/A'}</p>
+            </div>
+        </div>
+        <div class="detail-block">
+            <h4>Order Items</h4>
+            <table style="margin-top:10px;"><thead><tr><th></th><th>Product</th><th>Price</th></tr></thead><tbody>
+            ${(o.items || []).map(item => `
+                <tr>
+                    <td><img src="${item.image}" class="table-img"></td>
+                    <td>${item.name}</td>
+                    <td>${formatPrice(item.price)}</td>
+                </tr>
+            `).join('')}
+            </tbody></table>
+            <div style="text-align:right; margin-top:15px; font-size:1.1rem; font-weight:700; color:var(--admin-green);">Total: ${formatPrice(o.total || 0)}</div>
+        </div>
+    `;
+    document.getElementById('order-detail-modal').classList.add('show');
+};
+
+window.closeOrderDetail = function() {
+    document.getElementById('order-detail-modal').classList.remove('show');
+};
+
+// ============================================================
+// CUSTOMERS
+// ============================================================
+function renderCustomers() {
+    loadAdminData();
+    const tbody = document.getElementById('customers-table-body');
+    // Build from orders
+    const custMap = {};
+    adminOrders.forEach(o => {
+        const key = o.customerEmail || o.customerName || 'Unknown';
+        if (!custMap[key]) {
+            custMap[key] = { name: o.customerName || 'Unknown', email: o.customerEmail || 'N/A', orders: 0, total: 0, lastDate: '' };
+        }
+        custMap[key].orders++;
+        custMap[key].total += (o.total || 0);
+        custMap[key].lastDate = o.date || custMap[key].lastDate;
+    });
+
+    const customers = Object.values(custMap);
+    if (customers.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--admin-muted); padding:30px;">No customers yet.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = customers.map(c => `
+        <tr>
+            <td><strong>${c.name}</strong></td>
+            <td>${c.email}</td>
+            <td>${c.orders}</td>
+            <td>${formatPrice(c.total)}</td>
+            <td>${c.lastDate || 'N/A'}</td>
+        </tr>
+    `).join('');
+}
+
+// ============================================================
+// ANALYTICS
+// ============================================================
+function renderAnalytics() {
+    loadAdminData();
+    const totalRev = adminOrders.reduce((s, o) => s + (o.total || 0), 0);
+    const totalOrders = adminOrders.length;
+    const onlineOrders = adminOrders.filter(o => o.paymentMethod === 'Online' || o.paymentMethod === 'UPI' || o.paymentMethod === 'Card').length;
+    const codOrders = totalOrders - onlineOrders;
+
+    document.getElementById('analytics-stats').innerHTML = `
+        <div class="stat-card green"><div class="stat-label">Total Sales</div><div class="stat-value">${formatPrice(totalRev)}</div><div class="stat-sub">Lifetime revenue</div></div>
+        <div class="stat-card blue"><div class="stat-label">Online Payments</div><div class="stat-value">${onlineOrders}</div><div class="stat-sub">UPI / Card orders</div></div>
+        <div class="stat-card orange"><div class="stat-label">COD Orders</div><div class="stat-value">${codOrders}</div><div class="stat-sub">Cash on delivery</div></div>
+        <div class="stat-card purple"><div class="stat-label">Total Products</div><div class="stat-value">${adminProducts.length}</div><div class="stat-sub">In catalog</div></div>
+    `;
+
+    // Category chart
+    const catCount = {};
+    adminProducts.forEach(p => { catCount[p.category] = (catCount[p.category] || 0) + 1; });
+    const maxCat = Math.max(...Object.values(catCount), 1);
+    const colors = { fashion:'#6366f1', electronics:'#3b82f6', accessories:'#f59e0b' };
+    document.getElementById('category-chart').innerHTML = Object.entries(catCount).map(([cat, count]) => `
+        <div class="chart-bar-row"><div class="chart-bar-label">${cat}</div><div class="chart-bar-bg"><div class="chart-bar-fill" style="width:${count/maxCat*100}%; background:${colors[cat] || '#666'};"></div></div><div class="chart-bar-value">${count} products</div></div>
+    `).join('');
+
+    // Payment method chart
+    let codAmt = 0, onlineAmt = 0;
+    adminOrders.forEach(o => {
+        if (o.paymentMethod === 'Online' || o.paymentMethod === 'UPI' || o.paymentMethod === 'Card') onlineAmt += (o.total || 0);
+        else codAmt += (o.total || 0);
+    });
+    const totalAmt = codAmt + onlineAmt || 1;
+    document.getElementById('payment-method-chart').innerHTML = `
+        <div class="chart-bar-row"><div class="chart-bar-label">Online</div><div class="chart-bar-bg"><div class="chart-bar-fill" style="width:${onlineAmt/totalAmt*100}%; background:var(--admin-blue);"></div></div><div class="chart-bar-value">${formatPrice(onlineAmt)}</div></div>
+        <div class="chart-bar-row"><div class="chart-bar-label">COD</div><div class="chart-bar-bg"><div class="chart-bar-fill" style="width:${codAmt/totalAmt*100}%; background:var(--admin-orange);"></div></div><div class="chart-bar-value">${formatPrice(codAmt)}</div></div>
+    `;
+
+    // Top products
+    const prodSales = {};
+    adminOrders.forEach(o => {
+        (o.items || []).forEach(item => {
+            prodSales[item.name] = (prodSales[item.name] || 0) + (item.price || 0);
+        });
+    });
+    const topProds = Object.entries(prodSales).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const maxSale = topProds.length > 0 ? topProds[0][1] : 1;
+    document.getElementById('top-products-chart').innerHTML = topProds.length === 0
+        ? '<p style="color:var(--admin-muted); text-align:center; padding:20px;">No sales data yet.</p>'
+        : topProds.map(([name, amt]) => `
+            <div class="chart-bar-row"><div class="chart-bar-label" style="width:180px; text-align:left;">${name.substring(0, 25)}</div><div class="chart-bar-bg"><div class="chart-bar-fill" style="width:${amt/maxSale*100}%; background:var(--admin-green);"></div></div><div class="chart-bar-value">${formatPrice(amt)}</div></div>
+        `).join('');
+}
+
+// ============================================================
+// BANNERS
+// ============================================================
+function renderBanners() {
+    loadAdminData();
+    const grid = document.getElementById('banners-grid');
+    grid.innerHTML = adminBanners.map((b, i) => `
+        <div class="banner-card">
+            <div class="upload-box" onclick="document.getElementById('ban-file-${i}').click()" style="border:none; border-radius:0;">
+                <input type="file" id="ban-file-${i}" accept="image/*" style="display:none" onchange="previewBannerFile(this, ${i})">
+                <input type="hidden" id="ban-img-${i}" value="${b.img}">
+                <div class="upload-preview" id="ban-prev-${i}" style="min-height:140px;">
+                    <img src="${b.img}" style="width:100%; height:140px; object-fit:cover; border-radius:0;">
+                </div>
+            </div>
+            <div class="banner-card-info">
+                <label style="font-size:0.75rem; color:var(--admin-muted);">Tap image to change from gallery</label>
+                <label style="font-size:0.75rem; color:var(--admin-muted); margin-top:8px;">Subtitle</label>
+                <input type="text" id="ban-sub-${i}" value="${b.sub}">
+            </div>
+        </div>
+    `).join('');
+}
+
+window.previewBannerFile = function(input, index) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        document.getElementById('ban-img-' + index).value = e.target.result;
+        document.getElementById('ban-prev-' + index).innerHTML = `<img src="${e.target.result}" style="width:100%; height:140px; object-fit:cover; border-radius:0;">`;
+    };
+    reader.readAsDataURL(file);
+};
+
+window.saveBanners = function() {
+    adminBanners.forEach((b, i) => {
+        const imgEl = document.getElementById('ban-img-' + i);
+        const subEl = document.getElementById('ban-sub-' + i);
+        if (imgEl) b.img = imgEl.value;
+        if (subEl) b.sub = subEl.value;
+    });
+    saveAdminBanners();
+    adminToast('Banners saved! Changes will reflect on the homepage.');
+};
+
+// ============================================================
+// SETTINGS
+// ============================================================
+window.saveStoreSettings = function() {
+    const settings = {
+        storeName: document.getElementById('set-store-name').value,
+        adminPass: document.getElementById('set-admin-pass').value,
+        currency: document.getElementById('set-currency').value,
+        freeDelivery: document.getElementById('set-free-delivery').value
+    };
+    localStorage.setItem('buildmysideAdminSettings', JSON.stringify(settings));
+    adminToast('Store settings saved!');
+};
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+    // Admin auth check — redirect to login page if not authenticated
+    const isAdminAuth = sessionStorage.getItem('buildmysideAdminAuth');
+    if (!isAdminAuth || isAdminAuth !== 'true') {
+        window.location.href = 'admin-login.html';
+        return;
+    }
+
+    loadAdminData();
+    renderDashboard();
+});

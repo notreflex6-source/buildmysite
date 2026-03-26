@@ -1,0 +1,1277 @@
+// State Management
+let state = {
+    view: 'home-view',
+    cart: [],
+    wishlist: [],
+    orders: [],
+    addresses: [],
+    selectedAddressId: null,
+    activeProduct: null,
+    searchQuery: '',
+    searchCategory: 'all',
+    user: null // { name, email }
+};
+
+// Dynamic products - loaded from localStorage (admin-managed)
+let products = [];
+function loadProducts() {
+    const saved = localStorage.getItem('buildmysideAdminProducts');
+    if (saved) {
+        try {
+            products = JSON.parse(saved);
+        } catch(e) {
+            console.error("Failed to parse products", e);
+            products = defaultProductsCatalog;
+        }
+    } else {
+        products = defaultProductsCatalog;
+        localStorage.setItem('buildmysideAdminProducts', JSON.stringify(products));
+    }
+}
+
+// Sync products from admin in real-time across tabs
+window.addEventListener('storage', (e) => {
+    if (e.key === 'buildmysideAdminProducts') {
+        loadProducts();
+        if (state.view === 'home-view' || state.view === 'category-view') {
+            renderProductsGrid();
+        }
+    }
+    if (e.key === 'buildmysideStoreState') {
+        loadState();
+        showView(state.view);
+    }
+});
+
+
+// Default product catalog (used only on first load)
+const defaultProductsCatalog = [
+    {
+        id: "p1", category: "fashion", name: "BuildMySide Mamba V1 Sneaker", tagline: "Step Into The Future", price: 4999.00,
+        rating: 4.8, reviews: 1204, inStock: true, brand: "BuildMySide Apparel",
+        description: "Engineered for maximum comfort and unparalleled street style. The Mamba V1 features our signature neon-yellow sole technology combined with premium black architectural leather.",
+        bullets: ["Premium breathable upper", "Shock-absorbing neon sole", "Includes extra yellow laces", "Hand-stitched detailing"],
+        image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1200",
+        gallery: ["https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1200", "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=1200"]
+    },
+    {
+        id: "p2", category: "accessories", name: "BuildMySide Chronograph Titanium Watch", tagline: "Timeless Precision", price: 14999.00,
+        rating: 4.9, reviews: 342, inStock: true, brand: "BuildMySide Horology",
+        description: "A masterpiece of modern horology. Featuring a custom matte-black titanium dial, scratch-resistant sapphire crystal, and vibrant yellow mechanical hands.",
+        bullets: ["Automatic movement (Swiss made)", "Grade 5 Titanium case", "Sapphire crystal glass", "10 ATM water resistance"],
+        image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1200",
+        gallery: ["https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1200", "https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=1200"]
+    },
+    {
+        id: "p3", category: "electronics", name: "Aura Noise-Cancelling Headphones Pro", tagline: "Pure Audio Immersion", price: 19999.00,
+        rating: 4.6, reviews: 2981, inStock: true, brand: "BuildMySide Acoustics",
+        description: "Experience silence like never before. The Aura headphones deliver high-fidelity spatial sound with 40 hours of battery life.",
+        bullets: ["Active Noise Cancellation (ANC)", "40-hour playback", "Spatial Audio support"],
+        image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1200",
+        gallery: ["https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1200", "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=1200"]
+    },
+    {
+        id: "p4", category: "fashion", name: "Obsidian Tactical Backpack", tagline: "Tactical Luxury", price: 3999.00,
+        rating: 4.7, reviews: 840, inStock: true, brand: "BuildMySide Travel",
+        description: "Designed for the modern nomad. Waterproof matte black exterior, stealth magnetic closures, and a striking yellow interior lining.",
+        bullets: ["100% Waterproof exterior", "Padded laptop sleeve", "Anti-theft pockets"],
+        image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=1200",
+        gallery: ["https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=1200", "https://images.unsplash.com/photo-1547949003-9792a18a2601?w=1200"]
+    },
+    {
+        id: "p5", category: "electronics", name: "Apex Smart Glasses HUD", tagline: "See The Future", price: 11999.00,
+        rating: 4.4, reviews: 156, inStock: false, brand: "BuildMySide Tech",
+        description: "The next generation of wearable tech. Integrated AR HUD, UV400 polarized lenses, and a sleek carbon-fiber frame.",
+        bullets: ["Integrated AR display", "UV400 Polarized", "Bone-conduction audio"],
+        image: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=1200",
+        gallery: ["https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=1200", "https://images.unsplash.com/photo-1572631553755-a50e1ef0dcab?w=1200"]
+    },
+    {
+        id: "p6", category: "fashion", name: "Signature Oversized Hoodie", tagline: "Minimalist Streetwear", price: 1999.00,
+        rating: 4.9, reviews: 4055, inStock: true, brand: "BuildMySide Apparel",
+        description: "Heavyweight 500gsm cotton blend. Features an oversized drop-shoulder fit and the minimalist BuildMySide logo.",
+        bullets: ["Heavyweight Terry Cotton", "Oversized, relaxed fit", "Premium embroidery"],
+        image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=1200",
+        gallery: ["https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=1200", "https://images.unsplash.com/photo-1509942774315-92122b1c2b57?w=1200"]
+    },
+    {
+        id: "p7", category: "accessories", name: "Titanium Armor Wallet", tagline: "Slim & Secure", price: 1299.00,
+
+        rating: 4.5, reviews: 620, inStock: true, brand: "BuildMySide Essentials",
+        description: "A minimalist front-pocket wallet crafted from aerospace-grade titanium. Features RFID blocking technology and a durable yellow elastic cash strap that holds up to 12 cards.",
+        bullets: ["Holds 1-12 cards", "RFID-blocking body", "Replaceable elastic strap", "Lifetime warranty"],
+        image: "https://images.unsplash.com/photo-1627123424574-724758594e93?w=1200",
+        gallery: [
+            "https://images.unsplash.com/photo-1627123424574-724758594e93?w=1200",
+            "https://images.unsplash.com/photo-1559564293-11bf98b1115b?w=1200",
+            "https://images.unsplash.com/photo-1585832770485-e68a5defccb1?w=1200",
+            "https://images.unsplash.com/photo-1627123424574-724758594e93?w=1200"
+        ]
+    },
+    {
+        id: "p8", category: "electronics", name: "Lumina Studio Desk Lamp", tagline: "Illuminate Your Space", price: 2499.00,
+        rating: 4.8, reviews: 112, inStock: true, brand: "BuildMySide Home",
+        description: "A striking piece of industrial design. Features touch controls, adjustable color temperature (2700K-6500K), and a distinctive yellow adjustable aluminum arm mechanism for perfect lighting angles.",
+        bullets: ["Adjustable Color Temp (2700K-6500K)", "Touch-sensitive brightness control", "Articulating aluminum arms", "USB-C charging port base"],
+        image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=1200",
+        gallery: [
+            "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=1200",
+            "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?w=1200",
+            "https://images.unsplash.com/photo-1534067783941-51c9c23ecefd?w=1200",
+            "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=1200"
+        ]
+    },
+    {
+        id: "p9", category: "electronics", name: "BuildMySide X-Pro 4K Action Camera", tagline: "Capture the Impossible", price: 15999.00,
+        rating: 4.7, reviews: 215, inStock: true, brand: "BuildMySide Tech",
+        description: "Rugged, waterproof up to 30m, and records in stunning 4K 60fps. The X-Pro is designed for the extreme but beautiful enough for everyday vlogging.",
+        bullets: ["4K 60fps Video", "30m Waterproof", "Hyper-stabilization", "Touch screen display"],
+        image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200",
+        gallery: [
+            "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200",
+            "https://images.unsplash.com/photo-1500634245200-e5245c7574ef?w=1200",
+            "https://images.unsplash.com/photo-1564466809058-bf4114d55352?w=1200",
+            "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200"
+        ]
+    },
+    {
+        id: "p10", category: "accessories", name: "BuildMySide Series 5 Smartwatch", tagline: "Your Health on Your Wrist", price: 8999.00,
+        rating: 4.5, reviews: 1420, inStock: true, brand: "BuildMySide Tech",
+        description: "Track your fitness, heart rate, and sleep with precision. Features an always-on OLED display and up to 7 days of battery life.",
+        bullets: ["Always-on OLED Display", "7-Day Battery Life", "Heart Rate & SpO2", "Water Resistant"],
+        image: "https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?w=1200",
+        gallery: [
+            "https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?w=1200",
+            "https://images.unsplash.com/photo-1434493789847-2f02b0c360a7?w=1200",
+            "https://images.unsplash.com/photo-1558126311-5460cbbaf4b4?w=1200",
+            "https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?w=1200"
+        ]
+    },
+    {
+        id: "p11", category: "fashion", name: "Premium Leather Varsity Jacket", tagline: "Classic Meets Modern", price: 7999.00,
+        rating: 4.8, reviews: 312, inStock: true, brand: "BuildMySide Apparel",
+        description: "Crafted from 100% genuine lambskin leather with a tailored fit. This varsity jacket brings timeless Americana style into the modern luxury era.",
+        bullets: ["100% Lambskin Leather", "Tailored slim fit", "Satin inner lining", "Ribbed collar and cuffs"],
+        image: "https://images.unsplash.com/photo-1520975954732-57dd22299614?w=1200",
+        gallery: [
+            "https://images.unsplash.com/photo-1520975954732-57dd22299614?w=1200",
+            "https://images.unsplash.com/photo-1551028719-01c1ebf4762e?w=1200",
+            "https://images.unsplash.com/photo-1559551409-dadc959f76b8?w=1200",
+            "https://images.unsplash.com/photo-1520975954732-57dd22299614?w=1200"
+        ]
+    },
+    {
+        id: "p12", category: "accessories", name: "Polarized Aviator Sunglasses", tagline: "Timeless Shade", price: 2499.00,
+        rating: 4.3, reviews: 890, inStock: true, brand: "BuildMySide Essentials",
+        description: "Classic aviator silhouette featuring ultra-lightweight titanium frames and polarized UV400 lenses to block 100% of harmful rays.",
+        bullets: ["UV400 Polarized Lenses", "Titanium Frame", "Anti-glare coating", "Includes travel case"],
+        image: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=1200",
+        gallery: [
+            "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=1200",
+            "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=1200",
+            "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=1200",
+            "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=1200"
+        ]
+    },
+    {
+        id: "p13", category: "electronics", name: "Aura Wireless Earbuds", tagline: "Invisible Audio", price: 3499.00,
+        rating: 4.6, reviews: 5044, inStock: true, brand: "BuildMySide Acoustics",
+        description: "True wireless freedom. Sweat-resistant, punchy bass, and up to 24 hours of total playtime with the included charging case.",
+        bullets: ["Bluetooth 5.2", "IPX5 Sweat resistance", "24-hour total playtime", "Touch controls"],
+        image: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=1200",
+        gallery: [
+            "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=1200",
+            "https://images.unsplash.com/photo-1606220838315-056192d5e927?w=1200",
+            "https://images.unsplash.com/photo-1572569432757-5e638dcb906d?w=1200",
+            "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=1200"
+        ]
+    },
+    {
+        id: "p14", category: "fashion", name: "Canvas Weekend Duffel", tagline: "Ready For The Getaway", price: 2999.00,
+        rating: 4.7, reviews: 450, inStock: true, brand: "BuildMySide Travel",
+        description: "The perfect companion for short trips. Built with heavy-duty waxed canvas and reinforced leather handles for durability and style.",
+        bullets: ["Heavy-duty waxed canvas", "Genuine leather straps", "Spacious 45L capacity", "Shoe compartment"],
+        image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=1200",
+        gallery: [
+            "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=1200",
+            "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=1200",
+            "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=1200",
+            "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=1200"
+        ]
+    },
+    {
+        id: "p15", category: "accessories", name: "Ergonomic Mesh Office Chair", tagline: "Work In Comfort", price: 12500.00,
+        rating: 4.8, reviews: 125, inStock: false, brand: "BuildMySide Home",
+        description: "Designed for 8+ hours of continuous working. Features dynamic lumbar support, adjustable armrests, and a breathable mesh back.",
+        bullets: ["Dynamic lumbar support", "Breathable mesh back", "3D Adjustable armrests", "Heavy-duty base"],
+        image: "https://images.unsplash.com/photo-1505843490538-5133c6c7d0e1?w=1200",
+        gallery: [
+            "https://images.unsplash.com/photo-1505843490538-5133c6c7d0e1?w=1200",
+            "https://images.unsplash.com/photo-1592078615290-033ee584e267?w=1200",
+            "https://images.unsplash.com/photo-1505843490538-5133c6c7d0e1?w=1200",
+            "https://images.unsplash.com/photo-1505843490538-5133c6c7d0e1?w=1200"
+        ]
+    },
+    {
+        id: "p16", category: "electronics", name: "Premium Coffee Espresso Machine", tagline: "Barista At Home", price: 18999.00,
+        rating: 4.9, reviews: 88, inStock: true, brand: "BuildMySide Home",
+        description: "Bring the cafe to your kitchen. 15-bar Italian pump, milk frothing wand, and precision temperature control for the perfect extraction.",
+        bullets: ["15-bar pressure pump", "Built-in milk frother", "Precision temp control", "Compact stainless design"],
+        image: "https://images.unsplash.com/photo-1517255152331-15520ed45501?w=1200",
+        gallery: [
+            "https://images.unsplash.com/photo-1517255152331-15520ed45501?w=1200",
+            "https://images.unsplash.com/photo-1495474472205-51f75d23b3af?w=1200",
+            "https://images.unsplash.com/photo-1517255152331-15520ed45501?w=1200",
+            "https://images.unsplash.com/photo-1517255152331-15520ed45501?w=1200"
+        ]
+    }
+];
+
+// Utilities
+function saveState() { 
+    localStorage.setItem('buildmysideStoreState', JSON.stringify({
+        cart: state.cart, wishlist: state.wishlist, orders: state.orders, 
+        addresses: state.addresses, selectedAddressId: state.selectedAddressId,
+        user: state.user
+    })); 
+    updateNavCounters(); 
+}
+
+function loadState() { 
+    loadProducts(); // Load admin-managed products from localStorage
+    const saved = localStorage.getItem('buildmysideStoreState'); 
+    if(saved){ 
+        const s = JSON.parse(saved); 
+        state.cart = s.cart || []; state.wishlist = s.wishlist || []; state.orders = s.orders || []; 
+        state.addresses = s.addresses || []; state.selectedAddressId = s.selectedAddressId || null;
+        state.user = s.user || null;
+    } 
+    if(state.addresses.length === 0) {
+        state.addresses.push({ id: 'addr_01', name: "Vipul Sharma", phone: "9876543210", line1: "44/2 MG Road, Cyber City", city: "Gurugram", pin: "122002" });
+        state.selectedAddressId = 'addr_01';
+    }
+    updateNavCounters(); 
+    updateAuthUI();
+}
+function formatPrice(num) { return '₹' + num.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+function renderStars(rating) {
+    let html = '';
+    for(let i=1; i<=5; i++) {
+        if(i <= rating) html += '★';
+        else if(i - 0.5 <= rating) html += '★'; // half star fallback
+        else html += '☆';
+    }
+    return `<span class="grid-item-rating"><span>${html}</span> <span class="text-link" style="color:var(--link-color)">${rating}</span></span>`;
+}
+
+// Initialization & Routing
+const bannerContent = [
+    { title: "BUILDMYSIDE MAMBA V1 <br><span class='text-accent'>FLASH SALE</span>", sub: "Step into the future. Get Flat 20% OFF on our signature sneakers today." },
+    { title: "AURA PRO AUDIO<br><span class='text-accent'>SPECIAL OFFER</span>", sub: "Pure audio immersion. Buy 1 premium headset and get an exclusive case free." },
+    { title: "TIMELESS PRECISION<br><span class='text-accent'>LAST CHANCE</span>", sub: "The Chronograph Series. Limited stock remaining. Order now." },
+    { title: "BUILDMYSIDE ESSENTIALS <br><span class='text-accent'>BUY 2 GET 1 FREE</span>", sub: "Upgrade your wardrobe with premium heavyweight cotton t-shirts." },
+    { title: "BUILDMYSIDE PHONE X <br><span class='text-accent'>UP TO 30% OFF</span>", sub: "Experience the next generation of mobile tech. Unlocked and ready." }
+];
+
+let currentBanner = 0;
+let bannerInterval;
+
+function updateBannerUI(newIndex) {
+    const slides = document.querySelectorAll('.slider-img');
+    const dots = document.querySelectorAll('.hero-indicators .dot');
+    const heroTitle = document.getElementById('hero-title');
+    const heroSubtitle = document.getElementById('hero-subtitle');
+    const contentBox = document.querySelector('.hero-content');
+    
+    if(!slides.length || !heroTitle) return;
+
+    slides[currentBanner].classList.remove('active');
+    if(dots[currentBanner]) dots[currentBanner].classList.remove('active');
+    
+    currentBanner = newIndex;
+    
+    slides[currentBanner].classList.add('active');
+    if(dots[currentBanner]) dots[currentBanner].classList.add('active');
+    
+    if(contentBox) contentBox.style.opacity = '0';
+    setTimeout(() => {
+        heroTitle.innerHTML = bannerContent[currentBanner].title;
+        heroSubtitle.innerHTML = bannerContent[currentBanner].sub;
+        if(contentBox) contentBox.style.opacity = '1';
+    }, 500);
+}
+
+function nextBanner() {
+    const slides = document.querySelectorAll('.slider-img');
+    if(!slides.length) return;
+    updateBannerUI((currentBanner + 1) % slides.length);
+}
+
+window.setBanner = function(index) {
+    clearInterval(bannerInterval);
+    updateBannerUI(index);
+    bannerInterval = setInterval(nextBanner, 5000);
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadState();
+    const isLoginPage = window.location.pathname.includes('login.html');
+    
+    if (isLoginPage) {
+        // We are on the login page, no need to show home view
+        updateAuthUI();
+    } else {
+        // We are on the main page
+        showView('home-view', 'all');
+        
+        // Set initial text
+        const heroTitle = document.getElementById('hero-title');
+        const heroSubtitle = document.getElementById('hero-subtitle');
+        if (heroTitle) {
+            heroTitle.innerHTML = bannerContent[0].title;
+            heroSubtitle.innerHTML = bannerContent[0].sub;
+        }
+        
+        bannerInterval = setInterval(nextBanner, 5000);
+    }
+});
+
+window.showView = function(viewId, category = 'all', isSearch = false) {
+    const isLoginPage = window.location.pathname.includes('login.html');
+    if (isLoginPage) {
+        // If on login page and trying to show a view, redirect to index.html
+        window.location.href = 'index.html'; // In a real app you might use URL params to show specific view
+        return;
+    }
+
+    const targetView = document.getElementById(viewId);
+    if (!targetView) return;
+
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    targetView.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    
+    const header = document.querySelector('header');
+    const footer = document.querySelector('footer');
+    if (viewId === 'checkout-view') {
+        if(header) header.style.display = 'none';
+        if(footer) footer.style.display = 'none';
+        renderCheckout();
+    } else {
+        if(header) header.style.display = 'block';
+        if(footer) footer.style.display = 'block';
+    }
+
+    state.view = viewId;
+    if(viewId === 'home-view') {
+        updateHomeAuthUI();
+        if(!isSearch) {
+            state.searchCategory = category;
+            state.searchQuery = '';
+            document.getElementById('search-input').value = '';
+        }
+        renderHome();
+    }
+    if(viewId === 'cart-view') renderFullCart();
+    if(viewId === 'orders-view') renderFullOrders();
+    if(viewId === 'wishlist-view') renderWishlistView();
+    if(viewId === 'settings-view') renderSettings();
+    if(viewId === 'addresses-view') renderAddressesManagement();
+    if(viewId === 'security-view') renderSecurity();
+};
+
+window.openProduct = function(id) {
+    state.activeProduct = products.find(p => p.id === id);
+    renderProductDetail();
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('product-view').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+};
+
+// Rendering Views
+function renderHome() {
+    const grid = document.getElementById('home-product-grid');
+    const title = document.getElementById('home-title');
+    
+    let filtered = products;
+    if(state.searchCategory !== 'all') {
+        filtered = filtered.filter(p => p.category === state.searchCategory);
+        title.innerText = state.searchCategory.toUpperCase() + " Collection";
+    } else {
+        title.innerText = "Featured Products";
+    }
+
+    if(state.searchQuery) {
+        filtered = filtered.filter(p => p.name.toLowerCase().includes(state.searchQuery.toLowerCase()) || p.description.toLowerCase().includes(state.searchQuery.toLowerCase()));
+        title.innerText = `Results for "${state.searchQuery}"`;
+    }
+
+    grid.innerHTML = filtered.map(p => `
+        <div class="grid-item" onclick="openProduct('${p.id}')">
+            <div class="grid-item-img-wrapper">
+                <img src="${p.image}" class="grid-item-img" alt="${p.name}">
+            </div>
+            <div class="grid-item-info">
+                <h3 class="grid-item-title">${p.name}</h3>
+                ${renderStars(p.rating)} <span style="color:#007185; font-size:0.85rem; margin-bottom: 5px; display:inline-block">(${p.reviews})</span>
+                <div class="grid-item-price">${formatPrice(p.price)}</div>
+                <p style="font-size: 0.85rem; color: #565959; margin-top: auto;">Ships to your location</p>
+            </div>
+        </div>
+    `).join('');
+    
+    if(filtered.length === 0) grid.innerHTML = "<p>No products found.</p>";
+}
+
+function renderProductDetail() {
+    const p = state.activeProduct;
+    if(!p) return;
+    
+    const isWished = state.wishlist.some(w => w.id === p.id);
+    const stockText = p.inStock ? 'In Stock.' : '<span style="color:#d9534f">Currently Unavailable.</span>';
+    const addToCartBtn = p.inStock ? `<button id="dp-add" class="btn-primary" onclick="addToCart('${p.id}', 1, 'dp-add')">Add to Cart</button>` : `<button class="btn-primary" disabled style="background:#555">Out of Stock</button>`;
+    const buyNowBtn = p.inStock ? `<button class="btn-secondary" onclick="buyNow('${p.id}')">Buy Now</button>` : '';
+
+    const gallery = p.gallery || [p.image, p.image, p.image, p.image];
+
+    const html = `
+        <div class="p-image-col">
+            <div class="p-thumbnails">
+                ${gallery.map((img, i) => `<img src="${img}" class="p-thumb ${i===0?'active':''}" onmouseover="changeMainImage('${img}', this)">`).join('')}
+            </div>
+            <div class="p-main-image-wrapper">
+                <img src="${p.image}" class="p-main-image" id="detail-main-img" alt="${p.name}">
+            </div>
+        </div>
+        <div class="p-info-col">
+            <h1>${p.name}</h1>
+            <a href="#" class="p-brand-link">Visit the ${p.brand} Store</a><br>
+            <div class="p-rating-link">${renderStars(p.rating)} ${p.rating} ratings | ${p.reviews} answered questions</div>
+            <hr class="divider" style="margin: 0.5rem 0;">
+            <div class="p-price-block">
+                <span style="font-size:0.9rem; vertical-align:top;">₹</span><span class="large-price">${p.price.toLocaleString('en-IN', {maximumFractionDigits:0})}</span><span style="font-size:0.9rem; vertical-align:top;">00</span>
+            </div>
+            <p style="font-size:0.9rem; color:#ccc;">Free Returns.<br>All prices include Premium tax where applicable.</p>
+            <hr class="divider" style="margin: 1rem 0;">
+            <h4 style="font-family:'Inter'; margin-bottom: 0.5rem;">About this item</h4>
+            <ul class="p-bullet-points">
+                ${p.bullets.map(b => `<li>${b}</li>`).join('')}
+            </ul>
+            <p style="margin-top: 1rem; font-size:0.95rem; color:#ccc">${p.description}</p>
+        </div>
+        <div class="p-buy-box">
+            <div class="p-buy-price">${formatPrice(p.price)}</div>
+            <p style="font-size: 0.85rem; margin-bottom: 1rem;"><a href="#" style="color:var(--link-color)">FREE Returns</a></p>
+            <p style="font-size: 0.9rem; margin-bottom: 1rem;">FREE delivery <span class="text-bold">Tomorrow</span>.</p>
+            <div class="stock-status">${stockText}</div>
+            ${p.inStock ? `
+            <select class="qty-select" id="qty-selector">
+                <option value="1">Qty: 1</option>
+                <option value="2">Qty: 2</option>
+                <option value="3">Qty: 3</option>
+            </select>
+            ` : ''}
+            ${addToCartBtn}
+            ${buyNowBtn}
+            <div style="font-size:0.8rem; color:#aaa; margin-top: 1rem; display:grid; grid-template-columns: 80px 1fr; gap:5px;">
+                <span>Ships from</span> <span>buildmyside</span>
+                <span>Sold by</span> <span>buildmyside</span>
+                <span>Returns</span> <span>Eligible for Return</span>
+            </div>
+            <hr class="divider">
+            <button class="btn-wishlist" onclick="toggleWishlist('${p.id}')">${isWished ? '♥ Remove from Wishlist' : 'Add to Wishlist'}</button>
+        </div>
+    `;
+    document.getElementById('product-detail-content').innerHTML = html;
+    renderRelatedProducts(p);
+    renderProductReviews(p);
+}
+
+function renderRelatedProducts(currentP) {
+    const container = document.getElementById('related-products-section');
+    if(!container) return;
+    
+    let related = products.filter(item => item.category === currentP.category && item.id !== currentP.id);
+    if(related.length < 5) {
+        const others = products.filter(item => item.category !== currentP.category).sort((a,b) => b.rating - a.rating);
+        related = [...related, ...others].slice(0, 6);
+    }
+    if(related.length === 0) {
+        container.innerHTML = '';
+        return;
+    }
+
+    container.innerHTML = `
+        <h2 style="font-size: 1.4rem; font-weight: 700; color:var(--text-main); margin-bottom:1rem;">Products related to this item</h2>
+        <div class="related-grid">
+            ${related.map(r => `
+                <div class="related-item" onclick="openProduct('${r.id}')">
+                    <div class="related-item-img-wrapper"><img src="${r.image}" alt="${r.name}"></div>
+                    <div class="r-title">${r.name}</div>
+                    <div style="font-size:0.8rem; margin-bottom:0.2rem;">${renderStars(r.rating)} <span style="color:var(--link-color)">${r.reviews}</span></div>
+                    <div class="r-price">${formatPrice(r.price)}</div>
+                </div>
+            `).join('')}
+        </div>
+    `;
+}
+
+window.changeMainImage = function(src, elem) {
+    document.getElementById('detail-main-img').src = src;
+    document.querySelectorAll('.p-thumb').forEach(t => t.classList.remove('active'));
+    elem.classList.add('active');
+}
+
+function renderProductReviews(p) {
+    const rc = document.getElementById('product-reviews-section');
+    if(!rc) return;
+    
+    const reviewImagesHtml = `
+        <div class="review-images">
+            <img src="${p.image}" alt="Customer image">
+            <img src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&q=80&w=200" alt="Box packaging">
+            <img src="https://images.unsplash.com/photo-1605335552945-31f0a20f907e?auto=format&fit=crop&q=80&w=200" alt="Close up texture">
+        </div>
+    `;
+
+    rc.innerHTML = `
+        <div class="reviews-layout">
+            <div class="reviews-sidebar">
+                <h2 style="font-size:1.5rem; margin-bottom:1rem; font-weight:700;">Customer reviews</h2>
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom: 10px;">
+                    ${renderStars(p.rating)}
+                    <span style="font-size:1.2rem; font-weight:500;">${p.rating} out of 5</span>
+                </div>
+                <p class="text-muted" style="margin-bottom:1.5rem;">${p.reviews} global ratings</p>
+                
+                <div class="rating-bar-row"><span class="link-btn">5 star</span><div class="bar-bg"><div class="bar-fill" style="width:75%"></div></div><span>75%</span></div>
+                <div class="rating-bar-row"><span class="link-btn">4 star</span><div class="bar-bg"><div class="bar-fill" style="width:15%"></div></div><span>15%</span></div>
+                <div class="rating-bar-row"><span class="link-btn">3 star</span><div class="bar-bg"><div class="bar-fill" style="width:5%"></div></div><span>5%</span></div>
+                <div class="rating-bar-row"><span class="link-btn">2 star</span><div class="bar-bg"><div class="bar-fill" style="width:3%"></div></div><span>3%</span></div>
+                <div class="rating-bar-row"><span class="link-btn">1 star</span><div class="bar-bg"><div class="bar-fill" style="width:2%"></div></div><span>2%</span></div>
+            </div>
+            
+            <div class="reviews-feed">
+                <h3 style="margin-bottom:0.5rem;">Customer images</h3>
+                ${reviewImagesHtml}
+                <hr class="divider" style="margin: 1.5rem 0;">
+
+                <h3>Top reviews from India</h3>
+                
+                <div class="review-card">
+                    <div class="review-author"><div class="author-avatar"></div><span>buildmyside Customer</span></div>
+                    <div class="review-title">${renderStars(5)} <span style="font-weight:700; margin-left:5px;">Absolutely Premium Quality</span></div>
+                    <div class="review-date text-muted" style="font-size:0.85rem; margin-bottom:5px;">Reviewed in India on ${new Date().toLocaleDateString('en-IN', {month:'long', day:'numeric'})}</div>
+                    <div class="verified-purchase" style="color:var(--success-color); font-size:0.8rem; font-weight:700; margin-bottom:10px;">Verified Purchase</div>
+                    <p style="margin-bottom:10px;">I was blown away by the quality. The attention to detail is stunning. It perfectly matches what I was looking for. Highly recommend!</p>
+                    ${reviewImagesHtml}
+                    <div><button class="btn-helpful">Helpful</button> <span style="color:#007185; cursor:pointer; margin-left:10px; font-size:0.85rem;">Report abuse</span></div>
+                </div>
+
+                <div class="review-card">
+                    <div class="review-author"><div class="author-avatar"></div><span>Verified Buyer</span></div>
+                    <div class="review-title">${renderStars(4)} <span style="font-weight:700; margin-left:5px;">Great product, fast shipping</span></div>
+                    <div class="review-date text-muted" style="font-size:0.85rem; margin-bottom:5px;">Reviewed in India on January 12</div>
+                    <div class="verified-purchase" style="color:var(--success-color); font-size:0.8rem; font-weight:700; margin-bottom:10px;">Verified Purchase</div>
+                    <p style="margin-bottom:10px;">The product is exactly as described. The packaging was very secure and luxurious. Shipping was phenomenal as to be expected.</p>
+                    <div><button class="btn-helpful">Helpful</button> <span style="color:#007185; cursor:pointer; margin-left:10px; font-size:0.85rem;">Report abuse</span></div>
+                </div>
+
+                <div class="review-card">
+                    <div class="review-author"><div class="author-avatar"></div><span>Ramesh K.</span></div>
+                    <div class="review-title">${renderStars(5)} <span style="font-weight:700; margin-left:5px;">Worth every rupee!</span></div>
+                    <div class="review-date text-muted" style="font-size:0.85rem; margin-bottom:5px;">Reviewed in India on February 28</div>
+                    <div class="verified-purchase" style="color:var(--success-color); font-size:0.8rem; font-weight:700; margin-bottom:10px;">Verified Purchase</div>
+                    <p style="margin-bottom:10px;">I rarely leave reviews, but this product is fantastic. Worth every penny. I've been using it daily and it holds up perfectly. Don't hesitate to buy.</p>
+                    <div><button class="btn-helpful">Helpful</button> <span style="color:#007185; cursor:pointer; margin-left:10px; font-size:0.85rem;">Report abuse</span></div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function renderFullCart() {
+    const container = document.getElementById('full-cart-items');
+    let total = 0;
+    
+    if(state.cart.length === 0) {
+        container.innerHTML = '<h3 style="padding: 2rem 0;">Your buildmyside Cart is empty.</h3>';
+        document.getElementById('cart-subtotal-price').innerText = '$0.00';
+        document.getElementById('cart-subtotal-count').innerText = '0';
+        return;
+    }
+
+    container.innerHTML = state.cart.map((item, index) => {
+        total += item.price;
+        return `
+        <div class="cart-item">
+            <img src="${item.image}" class="cart-item-img cursor-pointer" onclick="openProduct('${item.id}')">
+            <div class="cart-item-details">
+                <div class="cart-item-price">${formatPrice(item.price)}</div>
+                <div class="cart-item-title cursor-pointer" onclick="openProduct('${item.id}')">${item.name}</div>
+                <div style="color:var(--success-color); font-size:0.85rem; margin-bottom:0.5rem">In Stock</div>
+                <div class="cart-item-actions">
+                    <span style="font-size:0.9rem; border-right:1px solid #ccc; padding-right:10px;">Qty: 1</span>
+                    <button class="link-btn" onclick="removeFromCart(${index})">Delete</button>
+                    <button class="link-btn" style="border-left:1px solid #ccc; padding-left:10px;" onclick="moveCartToWishlist(${index})">Save for later</button>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+    
+    document.getElementById('cart-subtotal-price').innerText = formatPrice(total);
+    document.getElementById('cart-subtotal-count').innerText = state.cart.length;
+}
+
+function renderFullOrders() {
+    const container = document.getElementById('full-orders-list');
+    if(state.orders.length === 0) {
+        container.innerHTML = '<p>You have not placed any orders.</p>';
+        return;
+    }
+    
+    container.innerHTML = state.orders.map(o => `
+        <div class="order-card">
+            <div class="order-header">
+                <div style="display:flex; gap:2rem;">
+                    <div class="order-header-col"><span>ORDER PLACED</span><p>${o.date}</p></div>
+                    <div class="order-header-col"><span>TOTAL</span><p>${formatPrice(o.total)}</p></div>
+                </div>
+                <div class="order-header-col" style="text-align:right;"><span>ORDER # 114-${Math.floor(Math.random()*9000000)+1000000}</span><p style="color:var(--link-color); cursor:pointer">View order details</p></div>
+            </div>
+            <div class="order-body">
+                <h3 style="font-size:1.1rem; color:var(--success-color);">Delivering Tomorrow</h3>
+                ${o.items.map(i => `
+                    <div class="ordered-item">
+                        <img src="${i.image}" class="cursor-pointer" onclick="openProduct('${i.id}')">
+                        <div style="flex:1;">
+                            <a href="#" class="grid-item-title" style="color:var(--link-color); text-decoration:none;" onclick="openProduct('${i.id}')">${i.name}</a>
+                            <p style="font-size:0.85rem; color:#ccc;">Sold by: buildmyside</p>
+                            <button class="btn-primary" style="padding:0.4rem 1rem; width:auto; border-radius:4px; margin-top:0.5rem; font-size:0.8rem;" onclick="addToCart('${i.id}', 1, null, true)">Buy it again</button>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderWishlistView() {
+    const container = document.getElementById('full-wishlist-grid');
+    if(state.wishlist.length === 0) {
+        container.innerHTML = '<p style="grid-column: 1/-1;">Your Wishlist is empty.</p>';
+        return;
+    }
+    
+    container.innerHTML = state.wishlist.map(p => `
+        <div class="grid-item" style="position:relative;">
+            <button style="position:absolute; top:10px; right:10px; background:rgba(0,0,0,0.5); border:none; color:#fff; padding:5px 10px; cursor:pointer; border-radius:4px; z-index:2;" onclick="event.stopPropagation(); toggleWishlist('${p.id}')">✕</button>
+            <div class="grid-item-img-wrapper" onclick="openProduct('${p.id}')">
+                <img src="${p.image}" class="grid-item-img" alt="${p.name}">
+            </div>
+            <div class="grid-item-info">
+                <h3 class="grid-item-title" onclick="openProduct('${p.id}')">${p.name}</h3>
+                <div class="grid-item-price" style="margin-top:auto;">${formatPrice(p.price)}</div>
+                <button class="btn-primary" style="margin-top:10px; padding:0.6rem; border-radius:4px; width:100%; color:#000;" onclick="event.stopPropagation(); addToCart('${p.id}', 1, null, true)">Add to Cart</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+// Logic Actions
+window.executeSearch = function() {
+    const query = document.getElementById('search-input').value;
+    const cat = document.getElementById('search-cat').value;
+    state.searchQuery = query;
+    state.searchCategory = cat;
+    showView('home-view', cat, true);
+};
+window.handleSearchKey = function(e) {
+    if(e.key === 'Enter') executeSearch();
+}
+
+window.addToCart = function(productId, qtySelector = 1, btnId = null, quiet = false) {
+    let qty = 1;
+    if(typeof qtySelector === 'string' && document.getElementById('qty-selector')) {
+        qty = parseInt(document.getElementById('qty-selector').value) || 1;
+    } else if (typeof qtySelector === 'number') {
+        qty = qtySelector;
+    }
+    
+    const p = products.find(prod => prod.id === productId);
+    for(let i=0; i<qty; i++) state.cart.push(p);
+    saveState();
+    
+    if(btnId) {
+        const btn = document.getElementById(btnId);
+        btn.innerText = "Added to Cart!";
+        btn.style.background = "#fff";
+        setTimeout(() => { btn.innerText = "Add to Cart"; btn.style.background = "var(--accent-color)"; }, 2000);
+    }
+    if(!quiet) showToast(`Added ${qty} item(s) to Cart.`);
+    else showToast("Item added to cart.");
+};
+
+window.buyNow = function(productId) {
+    const qty = parseInt(document.getElementById('qty-selector') ? document.getElementById('qty-selector').value : 1);
+    const p = products.find(prod => prod.id === productId);
+    state.cart = []; // clear cart for explicit buy now (or just push logic)
+    for(let i=0; i<qty; i++) state.cart.push(p);
+    saveState();
+    showView('cart-view');
+};
+
+window.removeFromCart = function(index) {
+    state.cart.splice(index, 1);
+    saveState();
+    renderFullCart();
+};
+window.emptyCart = function() {
+    state.cart = [];
+    saveState();
+    renderFullCart();
+}
+
+window.moveCartToWishlist = function(index) {
+    const item = state.cart[index];
+    state.cart.splice(index, 1);
+    if(!state.wishlist.find(w => w.id === item.id)) state.wishlist.push(item);
+    saveState();
+    renderFullCart();
+    showToast("Moved to Wishlist");
+};
+
+window.toggleWishlist = function(productId) {
+    const p = products.find(prod => prod.id === productId);
+    const idx = state.wishlist.findIndex(w => w.id === productId);
+    if(idx > -1) {
+        state.wishlist.splice(idx, 1);
+        showToast("Removed from Wishlist");
+    } else {
+        state.wishlist.push(p);
+        showToast("Added to Wishlist");
+    }
+    saveState();
+    if(state.view === 'product-view') renderProductDetail();
+    if(state.view === 'wishlist-view') renderWishlistView();
+};
+
+window.checkout = function() {
+    if(!state.user) {
+        showToast("Please sign in to proceed to checkout.");
+        showView('auth-view');
+        return;
+    }
+    if(state.cart.length === 0) { showToast("Cart is empty."); return; }
+    showView('checkout-view');
+};
+
+function renderCheckout() {
+    let total = state.cart.reduce((s, i) => s + i.price, 0);
+    document.getElementById('co-items-total').innerText = formatPrice(total);
+    document.getElementById('co-pre-tax').innerText = formatPrice(total);
+    document.getElementById('co-order-total').innerText = formatPrice(total);
+    
+    const itemsPreview = document.getElementById('checkout-items-preview');
+    if(itemsPreview) {
+        itemsPreview.innerHTML = state.cart.map(c => `
+            <div style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #f0f0f0; padding-bottom:5px;">
+                <div style="font-weight:600; color:var(--text-main); font-size:0.95rem;">1x ${c.name}</div>
+                <div style="font-size:0.95rem; color:#b12704; font-weight:600;">${formatPrice(c.price)}</div>
+            </div>`).join('');
+    }
+    renderAddressUI();
+}
+
+window.renderAddressUI = function(forceEdit = false) {
+    const selectedObj = state.addresses.find(a => a.id === state.selectedAddressId);
+    const dispBox = document.getElementById('display-address-box');
+    const selBox = document.getElementById('select-address-box');
+    const title = document.getElementById('step-address-title');
+    const changeBtn = document.getElementById('btn-change-address');
+    
+    if(!dispBox || !selBox) return;
+
+    if (selectedObj && !forceEdit) {
+        dispBox.style.display = 'block'; selBox.style.display = 'none';
+        title.style.color = 'var(--text-main)'; title.style.fontSize = '1.2rem';
+        changeBtn.style.display = 'block';
+        
+        document.getElementById('selected-address-details').innerHTML = `
+            <strong style="color:var(--text-main);">${selectedObj.name}</strong><br>
+            ${selectedObj.line1}<br>
+            ${selectedObj.city}, ${selectedObj.pin}<br>
+            India, Ph: ${selectedObj.phone}<br>
+            <a href="#" style="color:#007185; text-decoration:none; display:inline-block; margin-top:5px;">Add delivery instructions</a>
+        `;
+    } else {
+        dispBox.style.display = 'none'; selBox.style.display = 'block';
+        title.style.color = '#c45500'; title.style.fontSize = '1.4rem';
+        changeBtn.style.display = 'none';
+        
+        const listContainer = document.getElementById('address-list-container');
+        listContainer.innerHTML = state.addresses.map(a => `
+            <div style="padding:15px; border: ${a.id === state.selectedAddressId ? '1px solid #fbd8b4' : '1px solid #d5d9d9'}; background: ${a.id === state.selectedAddressId ? '#fcf4ec' : '#fff'}; border-radius:8px; margin-bottom:10px; cursor:pointer;" onclick="selectAddress('${a.id}')">
+                <label class="payment-radio" style="margin-bottom:0;">
+                    <input type="radio" name="address_sel" ${a.id === state.selectedAddressId ? 'checked' : ''}>
+                    <span><strong>${a.name}</strong> ${a.line1}, ${a.city}, ${a.pin} &mdash; ${a.phone}</span>
+                </label>
+            </div>
+        `).join('');
+    }
+};
+
+window.toggleAddressSelection = function(e) { e.preventDefault(); renderAddressUI(true); };
+window.selectAddress = function(id) { state.selectedAddressId = id; saveState(); renderAddressUI(false); };
+
+window.saveNewAddress = function(e) {
+    e.preventDefault();
+    const newAddr = {
+        id: 'addr_' + Date.now(),
+        name: document.getElementById('add-name').value,
+        phone: document.getElementById('add-phone').value,
+        line1: document.getElementById('add-line1').value,
+        city: document.getElementById('add-city').value,
+        pin: document.getElementById('add-pin').value
+    };
+    state.addresses.push(newAddr);
+    state.selectedAddressId = newAddr.id;
+    saveState();
+    renderAddressUI(false);
+    e.target.reset();
+};
+
+window.placeOrder = function() {
+    if(!state.selectedAddressId) { showToast("Please add or select a delivery address."); return; }
+    const selectedAddr = state.addresses.find(a => a.id === state.selectedAddressId) || {};
+    const paymentRadios = document.querySelectorAll('input[name="payment"]');
+    let payMethod = 'COD';
+    paymentRadios.forEach((r, i) => { if(r.checked) { payMethod = ['UPI','Card','COD'][i] || 'COD'; } });
+    const orderData = {
+        date: new Date().toLocaleDateString('en-US', {month: 'long', day:'numeric', year:'numeric'}),
+        items: [...state.cart],
+        total: state.cart.reduce((s, i) => s + i.price, 0),
+        customerName: state.user ? state.user.name : 'Guest',
+        customerEmail: state.user ? state.user.email : '',
+        address: { name: selectedAddr.name, line1: selectedAddr.line1, city: selectedAddr.city, pin: selectedAddr.pin, phone: selectedAddr.phone },
+        paymentMethod: payMethod
+    };
+    state.orders.unshift(orderData);
+    state.cart = [];
+    saveState();
+    showView('orders-view');
+    showToast("Thank you, your order has been placed.");
+};
+
+function updateNavCounters() {
+    document.getElementById('cart-count').innerText = state.cart.length;
+    document.getElementById('wish-count').innerText = state.wishlist.length;
+}
+
+let toastTimeout;
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerHTML = `<strong>✔ ${msg}</strong>`;
+    t.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(()=> t.classList.remove('show'), 3000);
+}
+// --- Auth Functions ---
+window.toggleAuthStep = function(stepId) {
+    document.querySelectorAll('.auth-box').forEach(box => box.classList.add('hidden'));
+    document.getElementById(stepId).classList.remove('hidden');
+};
+
+window.goToPassword = function(e) {
+    e.preventDefault();
+    const emailInput = document.getElementById('login-email').value;
+    if (!emailInput) return;
+    
+    // Store temporarily for password step
+    window.tempEmail = emailInput;
+    document.getElementById('display-email').innerText = emailInput;
+    
+    toggleAuthStep('step-password');
+};
+
+window.handleLoginSubmit = function(e) {
+    e.preventDefault();
+    const password = document.getElementById('login-pass').value;
+    if(!password) return;
+    
+    let email = window.tempEmail || "User";
+    const name = email.includes('@') ? email.split('@')[0] : email;
+    
+    state.user = { name: name, email: email };
+    saveState();
+    
+    const isLoginPage = window.location.pathname.includes('login.html');
+    if (isLoginPage) {
+        window.location.href = 'index.html';
+    } else {
+        updateAuthUI();
+        updateHomeAuthUI();
+        showView('home-view');
+        showToast(`Welcome back, ${state.user.name}!`);
+    }
+};
+
+window.handleRegisterSubmit = function(e) {
+    e.preventDefault();
+    const name = document.getElementById('reg-name').value;
+    const email = document.getElementById('reg-email').value;
+    const pass = document.getElementById('reg-pass').value;
+    const pass2 = document.getElementById('reg-pass2').value;
+    
+    if (pass !== pass2) {
+        alert("Passwords do not match!");
+        return;
+    }
+    
+    // Save to temp state and move to OTP
+    window.tempRegData = { name, email, pass };
+    document.getElementById('display-reg-email').innerText = email;
+    
+    toggleAuthStep('step-otp');
+    setTimeout(() => { showToast("OTP sent to your email!"); }, 500);
+};
+
+window.resendOTP = function(e) {
+    e.preventDefault();
+    showToast("A new OTP has been sent!");
+};
+
+window.handleVerifyOTP = function(e) {
+    e.preventDefault();
+    const otp = document.getElementById('reg-otp').value;
+    if(!otp || otp.length < 4) {
+        alert("Please enter a valid OTP.");
+        return;
+    }
+    
+    const data = window.tempRegData;
+    state.user = { name: data.name, email: data.email };
+    saveState();
+    
+    const isLoginPage = window.location.pathname.includes('login.html');
+    if (isLoginPage) {
+        window.location.href = 'index.html';
+    } else {
+        updateAuthUI();
+        updateHomeAuthUI();
+        showView('home-view');
+        showToast(`Account created! Welcome, ${data.name}.`);
+    }
+};
+
+window.logout = function() {
+    state.user = null;
+    saveState();
+    updateAuthUI();
+    updateHomeAuthUI();
+    showView('home-view');
+    showToast("Signed out successfully.");
+};
+
+function updateAuthUI() {
+    const authText = document.getElementById('nav-auth-text');
+    const guestBox = document.getElementById('drop-guest-box');
+    const logoutBox = document.getElementById('drop-user-logout');
+    
+    if(!authText) return;
+
+    if (state.user) {
+        authText.innerHTML = `Hello, ${state.user.name} <br><span style="font-weight:700">Account & Lists <i class="fa-solid fa-caret-down text-muted" style="font-size:0.7rem;"></i></span>`;
+        if(guestBox) guestBox.style.display = 'none';
+        if(logoutBox) logoutBox.style.display = 'block';
+    } else {
+        authText.innerHTML = `Hello, sign in <br><span style="font-weight:700">Account & Lists <i class="fa-solid fa-caret-down text-muted" style="font-size:0.7rem;"></i></span>`;
+        if(guestBox) guestBox.style.display = 'block';
+        if(logoutBox) logoutBox.style.display = 'none';
+    }
+}
+
+function updateHomeAuthUI() {
+    const inviteSection = document.getElementById('home-auth-section');
+    if(inviteSection) {
+        inviteSection.style.display = state.user ? 'none' : 'block';
+    }
+}
+
+// --- Settings & Account Management ---
+window.renderSettings = function() {
+    if(!state.user) {
+        showView('auth-view');
+        return;
+    }
+};
+
+window.renderAddressesManagement = function() {
+    if(!state.user) {
+        showView('auth-view');
+        return;
+    }
+    const container = document.getElementById('addresses-management-grid');
+    if(!container) return;
+
+    let html = `
+        <div class="address-manage-card add-new" onclick="showView('checkout-view'); renderAddressUI(true);">
+            <div style="font-size:3rem; color:#ddd; margin-bottom:5px;">+</div>
+            <div style="font-weight:700; color:#111;">Add Address</div>
+        </div>
+    `;
+
+    state.addresses.forEach(addr => {
+        html += `
+            <div class="address-manage-card">
+                ${addr.id === state.selectedAddressId ? '<div style="position:absolute; top:15px; right:15px; font-size:0.75rem; color:#565959; background:#f3f3f3; padding:2px 8px; border-radius:4px; border:1px solid #ddd;">Default</div>' : ''}
+                <h4>${addr.name}</h4>
+                <p>${addr.line1}<br>${addr.city}, ${addr.pin}<br>Phone number: ${addr.phone}</p>
+                <div class="address-actions">
+                    <a href="#" onclick="showToast('Edit feature coming soon. Please delete and re-add.'); return false;">Edit</a>
+                    <a href="#" onclick="removeAddress('${addr.id}'); return false;">Remove</a>
+                    ${addr.id !== state.selectedAddressId ? `<a href="#" onclick="setAddressDefault('${addr.id}'); return false;">Set as Default</a>` : ''}
+                </div>
+            </div>
+        `;
+    });
+    container.innerHTML = html;
+};
+
+window.removeAddress = function(id) {
+    if(confirm("Are you sure you want to remove this address?")) {
+        const idx = state.addresses.findIndex(a => a.id === id);
+        if(idx > -1) {
+            state.addresses.splice(idx, 1);
+            if(state.selectedAddressId === id) {
+                state.selectedAddressId = state.addresses.length > 0 ? state.addresses[0].id : null;
+            }
+            saveState();
+            renderAddressesManagement();
+            showToast("Address removed.");
+        }
+    }
+};
+
+window.setAddressDefault = function(id) {
+    state.selectedAddressId = id;
+    saveState();
+    renderAddressesManagement();
+    showToast("Default address updated.");
+};
+
+window.renderSecurity = function() {
+    if(!state.user) {
+        showView('auth-view');
+        return;
+    }
+    const container = document.getElementById('security-info-list');
+    if(!container) return;
+
+    container.innerHTML = `
+        <div class="security-info-row">
+            <div class="security-info-content">
+                <strong>Name:</strong>
+                <span>${state.user.name}</span>
+            </div>
+            <button class="btn-secondary" style="padding:5px 15px;" onclick="editProfileField('name')">Edit</button>
+        </div>
+        <div class="security-info-row">
+            <div class="security-info-content">
+                <strong>Email:</strong>
+                <span>${state.user.email}</span>
+            </div>
+            <button class="btn-secondary" style="padding:5px 15px;" onclick="editProfileField('email')">Edit</button>
+        </div>
+        <div class="security-info-row">
+            <div class="security-info-content">
+                <strong>Password:</strong>
+                <span>********</span>
+            </div>
+            <button class="btn-secondary" style="padding:5px 15px;" onclick="showToast('Password reset link sent to email.')">Edit</button>
+        </div>
+    `;
+};
+
+window.editProfileField = function(field) {
+    const newVal = prompt(`Enter new ${field}:`, field === 'name' ? state.user.name : state.user.email);
+    if(newVal) {
+        state.user[field] = newVal;
+        saveState();
+        updateAuthUI();
+        renderSecurity();
+        showToast(`${field.charAt(0).toUpperCase() + field.slice(1)} updated.`);
+    }
+};
+
+// --- BuildMySideBot AI Assistant Logic ---
+window.toggleBuildMySideBot = function() {
+    const container = document.getElementById('buildmysidebot-container');
+    container.classList.toggle('hidden');
+    if (!container.classList.contains('hidden')) {
+        document.getElementById('buildmysidebot-input').focus();
+    }
+}
+
+window.handleBotKey = function(e) {
+    if (e.key === 'Enter') sendBotMessage();
+}
+
+window.sendBotMessage = function() {
+    const input = document.getElementById('buildmysidebot-input');
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    addBotMessage(msg, 'user');
+    input.value = '';
+
+    setTimeout(() => {
+        const response = getBotResponse(msg);
+        addBotMessage(response, 'bot');
+    }, 600);
+}
+
+function addBotMessage(text, type) {
+    const container = document.getElementById('buildmysidebot-messages');
+    if(!container) return;
+    const div = document.createElement('div');
+    div.className = type === 'bot' ? 'bot-msg' : 'user-msg';
+    div.innerText = text;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+}
+
+function getBotResponse(msg) {
+    msg = msg.toLowerCase().trim();
+    
+    // Greetings
+    const greetings = ['hi','hello','hlo','hey','greetings','namaste','sup','yo','hola'];
+    if (greetings.some(g => msg === g || msg.startsWith(g + ' ') || msg.startsWith(g + '!'))) {
+        return "Hi there! 👋 Welcome to buildmyside. I can help you with products, orders, payments, shipping & more. What would you like to know?";
+    }
+    // Thanks
+    if (msg.includes('thank') || msg.includes('dhanyawad') || msg.includes('shukriya')) {
+        return "You're welcome! Happy to help. Is there anything else you need? 😊";
+    }
+    // Bye
+    if (msg.includes('bye') || msg.includes('goodbye') || msg.includes('alvida')) {
+        return "Goodbye! Thanks for visiting buildmyside. Come back anytime! 🛍️";
+    }
+
+    // --- Product queries (search through dynamic catalog) ---
+    const productMatch = products.find(p => msg.includes(p.name.toLowerCase().split(' ').slice(0,2).join(' ')) || msg.includes(p.name.toLowerCase()));
+    if (productMatch) {
+        return `📦 ${productMatch.name}\n💰 Price: ₹${productMatch.price.toLocaleString('en-IN')}\n⭐ Rating: ${productMatch.rating}/5 (${productMatch.reviews} reviews)\n📊 Stock: ${productMatch.inStock !== false ? 'In Stock' : 'Out of Stock'}\n🏷️ Brand: ${productMatch.brand}\n\n${productMatch.description}`;
+    }
+
+    // Category browsing
+    if (msg.includes('fashion') || msg.includes('cloth') || msg.includes('hoodie') || msg.includes('jacket') || msg.includes('t-shirt')) {
+        const fashionItems = products.filter(p => p.category === 'fashion');
+        return `👗 Fashion Collection (${fashionItems.length} items):\n${fashionItems.map(p => `• ${p.name} - ₹${p.price.toLocaleString('en-IN')}`).join('\n')}\n\nClick on any product on the homepage to learn more!`;
+    }
+    if (msg.includes('electronic') || msg.includes('headphone') || msg.includes('camera') || msg.includes('earbuds') || msg.includes('lamp') || msg.includes('gadget')) {
+        const elecItems = products.filter(p => p.category === 'electronics');
+        return `📱 Electronics (${elecItems.length} items):\n${elecItems.map(p => `• ${p.name} - ₹${p.price.toLocaleString('en-IN')}`).join('\n')}\n\nBrowse our Smart Tech section!`;
+    }
+    if (msg.includes('accessor') || msg.includes('watch') || msg.includes('wallet') || msg.includes('sunglass') || msg.includes('chair')) {
+        const accItems = products.filter(p => p.category === 'accessories');
+        return `⌚ Accessories (${accItems.length} items):\n${accItems.map(p => `• ${p.name} - ₹${p.price.toLocaleString('en-IN')}`).join('\n')}\n\nCheck out Luxury Accessories on the nav bar!`;
+    }
+
+    // Pricing / cheapest / expensive
+    if (msg.includes('cheap') || msg.includes('lowest') || msg.includes('sasta') || msg.includes('budget')) {
+        const sorted = [...products].sort((a,b) => a.price - b.price).slice(0,3);
+        return `💸 Most Affordable Products:\n${sorted.map(p => `• ${p.name} - ₹${p.price.toLocaleString('en-IN')}`).join('\n')}`;
+    }
+    if (msg.includes('expensive') || msg.includes('premium') || msg.includes('luxury') || msg.includes('best')) {
+        const sorted = [...products].sort((a,b) => b.price - a.price).slice(0,3);
+        return `💎 Premium Products:\n${sorted.map(p => `• ${p.name} - ₹${p.price.toLocaleString('en-IN')}`).join('\n')}`;
+    }
+    if (msg.includes('how many product') || msg.includes('total product') || msg.includes('kitne product')) {
+        return `We currently have ${products.length} products across Fashion, Electronics, and Accessories categories.`;
+    }
+
+    // Payment
+    if (msg.includes('pay') || msg.includes('upi') || msg.includes('card') || msg.includes('cod') || msg.includes('cash on delivery') || msg.includes('credit') || msg.includes('debit')) {
+        return "💳 buildmyside Payment Methods:\n• UPI (Google Pay, PhonePe, Paytm)\n• Credit / Debit Cards (Visa, Mastercard)\n• Cash on Delivery (COD)\n• BuildMySide Pay Balance\n\nAll payments are 100% secure with encryption!";
+    }
+
+    // Shipping / Delivery
+    if (msg.includes('ship') || msg.includes('deliver') || msg.includes('free delivery') || msg.includes('kab milega')) {
+        return "🚚 Shipping Info:\n• FREE delivery on all orders above ₹499\n• Standard delivery: 3-5 business days\n• Express delivery: Tomorrow (for eligible items)\n• We ship across India!";
+    }
+
+    // Returns
+    if (msg.includes('return') || msg.includes('refund') || msg.includes('exchange') || msg.includes('wapas')) {
+        return "🔄 Returns Policy:\n• FREE returns within 7 days of delivery\n• Easy refund to original payment method\n• Exchange available for most products\n• Visit 'Returns Centre' in footer for details.";
+    }
+
+    // Orders
+    if (msg.includes('order') || msg.includes('track') || msg.includes('where is my')) {
+        return "📋 Your Orders:\nClick 'Returns & Orders' in the top bar to view all orders, track delivery, and buy again. You can also manage orders from 'Your Account' settings.";
+    }
+
+    // Account
+    if (msg.includes('account') || msg.includes('profile') || msg.includes('sign in') || msg.includes('login') || msg.includes('register')) {
+        return "👤 Account Management:\n• Sign in or create an account from the top-right corner\n• Manage addresses, security, and preferences in 'Your Account'\n• View order history, wishlist, and more!";
+    }
+
+    // Wishlist
+    if (msg.includes('wishlist') || msg.includes('wish list') || msg.includes('save for later')) {
+        return "❤️ Wishlist:\nYou can add any product to your Wishlist by clicking 'Add to Wishlist' on the product page. View your wishlist from the top navigation bar.";
+    }
+
+    // Cart
+    if (msg.includes('cart') || msg.includes('checkout') || msg.includes('buy')) {
+        return "🛒 Shopping Cart:\nAdd items to cart from any product page, then click the Cart icon in the top bar to review and checkout. We support multiple payment methods!";
+    }
+
+    // About
+    if (msg.includes('who') || msg.includes('about') || msg.includes('buildmyside') || msg.includes('buildmyside store')) {
+        return "🏢 About buildmyside:\nbuildmyside is a premium e-commerce platform offering curated luxury products across Fashion, Electronics, and Accessories. We are committed to quality, fast shipping, and customer satisfaction!";
+    }
+
+    // Contact
+    if (msg.includes('contact') || msg.includes('customer service') || msg.includes('support') || msg.includes('complaint')) {
+        return "📞 Contact Us:\n• Chat: Use this BuildMySideBot for instant help\n• Email: support@buildmyside.com\n• Visit 'Contact Us' in Your Account section\nWe're here to help 24/7!";
+    }
+
+    // General help
+    if (msg.includes('help') || msg.includes('problem') || msg.includes('issue')) {
+        return "🤝 I can help with:\n• Product info & pricing\n• Order tracking & status\n• Payment methods\n• Shipping & delivery\n• Returns & refunds\n• Account management\n\nJust ask me anything!";
+    }
+
+    // Price of specific product
+    if (msg.includes('price') || msg.includes('cost') || msg.includes('kitna') || msg.includes('rate')) {
+        const priceMatch = products.find(p => {
+            const words = p.name.toLowerCase().split(' ');
+            return words.some(w => w.length > 3 && msg.includes(w));
+        });
+        if (priceMatch) return `💰 ${priceMatch.name} costs ₹${priceMatch.price.toLocaleString('en-IN')}.`;
+        return "Which product's price would you like to know? You can ask me about any product by name!";
+    }
+
+    // Stock
+    if (msg.includes('stock') || msg.includes('available') || msg.includes('mil jayega')) {
+        const inStockCount = products.filter(p => p.inStock !== false).length;
+        return `📊 Currently ${inStockCount} out of ${products.length} products are in stock and ready to ship!`;
+    }
+
+    return "I'm BuildMySideBot, your shopping assistant! 🤖 Try asking me about:\n• Any product name or category\n• 'cheapest products' or 'premium items'\n• 'payment methods' or 'shipping info'\n• 'return policy' or 'track order'\n• Or just say 'hi'! 😊";
+}
+// Mobile Menu Toggle
+function toggleMobileCategoryMenu() {
+    const sidebar = document.getElementById('mobile-sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+    if (sidebar && overlay) {
+        sidebar.classList.toggle('open');
+        overlay.classList.toggle('active');
+        
+        // Prevent body scroll when menu is open
+        if (sidebar.classList.contains('open')) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = '';
+        }
+    }
+}
